@@ -1,0 +1,24 @@
+// Toteutettu ChatGPT:n avulla.
+generator client {
+    provider = "prisma-client"
+    output   = "../generated/prisma"
+}
+
+datasource db {
+    provider = "mysql"
+}
+
+model QuizQuestion {
+    id            Int    @id @default(autoincrement())
+    question      String
+    options       Json
+    correctAnswer String
+}
+
+model GameResult {
+    id         Int      @id @default(autoincrement())
+    playerName String
+    score      Int
+    maxScore   Int
+    playedAt   DateTime @default(now())
+}
