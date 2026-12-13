@@ -38,6 +38,26 @@ app.get("/api/test", async (req, res) => {
     }
 });
 
+// Toteutettu ChatGPT:n avulla.
+// Haetaan tietovisakysymykset tietokannasta.
+
+app.get("/api/questions", async (req, res) => {
+    try {
+        const questions = await prisma.quizQuestion.findMany({
+            orderBy: {
+                id: "asc"
+            }
+        });
+
+        res.status(200).json(questions);
+
+    } catch (error) {
+        res.status(500).json({
+            virhe: "Kysymysten hakeminen epäonnistui."
+        });
+    }
+});
+
 app.listen(PORT, () => {
     console.log(`Palvelin käynnissä portissa ${PORT}`);
 });
