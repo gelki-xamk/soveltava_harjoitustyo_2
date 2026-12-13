@@ -9,13 +9,15 @@ function Navigation() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const navItems = [
+const navItems = [
     { label: "Etusivu", path: "/" },
     { label: "Sanapyramidi", path: "/sanapyramidi" },
     { label: "Tietovisa", path: "/tietovisa" },
     { label: "Logiikka", path: "/logiikka" },
     { label: "Sananetsintä", path: "/sananetsinta" },
-  ];
+    // Pelihistorian navigaatiolinkki lisätty ChatGPT:n avulla.
+    { label: "Pelihistoria", path: "/history" },
+];
 
   return (
     <AppBar

@@ -104,6 +104,28 @@ console.log("maxScore:", maxScore, typeof maxScore);
     }
 });
 
+// Toteutettu ChatGPT:n avulla.
+// Haetaan tallennetut pelitulokset uusimmasta vanhimpaan.
+
+app.get("/api/results", async (req, res) => {
+    try {
+        const results = await prisma.gameResult.findMany({
+            orderBy: {
+                playedAt: "desc"
+            }
+        });
+
+        res.status(200).json(results);
+
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            virhe: "Pelitulosten hakeminen epäonnistui."
+        });
+    }
+});
+
 app.listen(PORT, () => {
     console.log(`Palvelin käynnissä portissa ${PORT}`);
 });

@@ -6,6 +6,7 @@ import WordPyramidPage from "./pages/WordPyramidPage";
 import QuizPage from "./pages/QuizPage";
 import LogicPage from "./pages/LogicPage";
 import WordSearchPage from "./pages/WordSearchPage";
+import HistoryPage from "./pages/HistoryPage";
 
 function App() {
   return (
@@ -24,6 +25,8 @@ function App() {
             <Route path="tietovisa" element={<QuizPage />} />
             <Route path="logiikka" element={<LogicPage />} />
             <Route path="sananetsinta" element={<WordSearchPage />} />
+            {/* Pelihistorian sivureitti lisätty ChatGPT:n avulla. */}
+<Route path="/history" element={<HistoryPage />} />
           </Route>
         </Routes>
       </BrowserRouter>
