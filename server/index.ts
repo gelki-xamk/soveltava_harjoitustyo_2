@@ -58,6 +58,52 @@ app.get("/api/questions", async (req, res) => {
     }
 });
 
+// Toteutettu ChatGPT:n avulla.
+// Tarkistetaan ja tallennetaan tietovisan tulos.
+
+app.post("/api/results", async (req, res) => {
+
+    const { playerName, score, maxScore } = req.body ?? {};
+    console.log("Body:", req.body);
+console.log("playerName:", playerName, typeof playerName);
+console.log("score:", score, typeof score);
+console.log("maxScore:", maxScore, typeof maxScore);
+
+    if (
+        typeof playerName !== "string" ||
+        playerName.trim().length === 0 ||
+        playerName.trim().length > 50 ||
+        !Number.isInteger(score) ||
+        !Number.isInteger(maxScore) ||
+        maxScore <= 0 ||
+        score < 0 ||
+        score > maxScore
+    ) {
+        return res.status(400).json({
+            virhe: "Virheelliset pelituloksen tiedot."
+        });
+    }
+
+    try {
+        const result = await prisma.gameResult.create({
+            data: {
+                playerName: playerName.trim(),
+                score,
+                maxScore
+            }
+        });
+
+        res.status(201).json(result);
+
+    } catch (error) {
+        console.error("Tallennusvirhe:", error);
+
+        res.status(500).json({
+            virhe: "Tuloksen tallentaminen epäonnistui."
+        });
+    }
+});
+
 app.listen(PORT, () => {
     console.log(`Palvelin käynnissä portissa ${PORT}`);
 });

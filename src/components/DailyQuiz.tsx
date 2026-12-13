@@ -10,6 +10,7 @@ import LinearProgress from "@mui/material/LinearProgress";
 import Box from "@mui/material/Box";
 import type { QuizQuestion } from "../data/dailyTasks";
 import { getTodayKey, loadFromStorage, saveToStorage } from "../utils/localStorage";
+import TextField from "@mui/material/TextField";
 
 type DailyQuizProps = {
   questions: QuizQuestion[];
@@ -37,6 +38,15 @@ function DailyQuiz({ questions }: DailyQuizProps) {
   const [quizState, setQuizState] = useState<QuizState>(() =>
     loadFromStorage(storageKey, initialQuizState)
   );
+
+// Toteutettu ChatGPT:n avulla.
+// Pelituloksen tallentamiseen liittyvät tilat.
+
+const [playerName, setPlayerName] = useState("");
+const [saveMessage, setSaveMessage] = useState("");
+const [saveError, setSaveError] = useState("");
+const [saved, setSaved] = useState(false);
+const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     saveToStorage(storageKey, quizState);
@@ -73,7 +83,55 @@ function DailyQuiz({ questions }: DailyQuizProps) {
     }));
   };
 
+// Toteutettu ChatGPT:n avulla.
+// Tallennetaan pelitulos REST API:n kautta.
+
+const saveResult = async () => {
+    setSaveMessage("");
+    setSaveError("");
+
+    if (!playerName.trim()) {
+        setSaveError("Anna ensin nimimerkki.");
+        return;
+    }
+
+    setSaving(true);
+
+    try {
+        const response = await fetch(
+            "http://localhost:3102/api/results",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    playerName: playerName.trim(),
+                    score: quizState.score,
+                    maxScore: questions.length
+                })
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Tallennus epäonnistui.");
+        }
+
+        setSaveMessage("Tulos tallennettu onnistuneesti!");
+        setSaved(true);
+
+    } catch {
+        setSaveError("Tuloksen tallentaminen epäonnistui.");
+    } finally {
+        setSaving(false);
+    }
+};
+
   const resetQuiz = () => {
+    setPlayerName("");
+setSaveMessage("");
+setSaveError("");
+setSaved(false);
     setQuizState(initialQuizState);
   };
 
@@ -87,8 +145,38 @@ function DailyQuiz({ questions }: DailyQuizProps) {
         <Alert severity="success" sx={{ mb: 3 }}>
           Tietovisa valmis! Sait {quizState.score} / {questions.length} oikein.
         </Alert>
+{/* Tuloksen tallennustoiminto toteutettu ChatGPT:n avulla. */}
 
-        <Button variant="contained" onClick={resetQuiz} sx={{ borderRadius: 999, backgroundColor: "#db2777" }}>
+<TextField
+    label="Nimimerkki"
+    value={playerName}
+    onChange={(event) => setPlayerName(event.target.value)}
+    fullWidth
+    disabled={saved || saving}
+    sx={{ mb: 2 }}
+/>
+
+{saveMessage && (
+    <Alert severity="success" sx={{ mb: 2 }}>
+        {saveMessage}
+    </Alert>
+)}
+
+{saveError && (
+    <Alert severity="error" sx={{ mb: 2 }}>
+        {saveError}
+    </Alert>
+)}
+
+<Button
+    variant="contained"
+    onClick={saveResult}
+    disabled={saved || saving}
+    sx={{ mr: 2, mb: 2, borderRadius: 999 }}
+>
+    {saving ? "Tallennetaan..." : "Tallenna tulos"}
+</Button>
+        <Button variant="contained" onClick={resetQuiz} sx={{ borderRadius: 999, backgroundColor: "#db2777" }} disabled={saving}>
           Aloita uudelleen
         </Button>
       </Paper>
